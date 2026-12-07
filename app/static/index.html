@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MetricBrief — Agency Client Reporting Automation</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Auth Screen -->
+  <div id="auth-view" class="auth-shell">
+    <div class="auth-grid">
+      <div class="auth-hero">
+        <div class="hero-logo">MB</div>
+        <h1>MetricBrief</h1>
+        <p class="hero-tagline">Client-ready marketing reports without the monthly copy-paste routine.</p>
+        <ul class="hero-points">
+          <li><strong>Verified provenance:</strong> Every figure traces to GA4, Google Ads, or checksummed CSV imports.</li>
+          <li><strong>Strict validation:</strong> Detects missing days, stale tokens, duplicates, and currency mismatches before sending.</li>
+          <li><strong>Deterministic commentary:</strong> Rule-based narratives citing metric IDs and windows — never invented causes.</li>
+          <li><strong>Branded delivery:</strong> Versioned approvals, multi-page PDF export, and revocable expiring links.</li>
+        </ul>
+
+        <div class="demo-box">
+          <div class="demo-title">Demo Agency Credentials (Password: <code>MetricBrief!2026</code>)</div>
+          <div class="demo-buttons" id="demo-login-buttons">
+            <button type="button" class="btn-chip" data-demo-email="owner@northstar.agency">Northstar Owner</button>
+            <button type="button" class="btn-chip" data-demo-email="director@northstar.agency">Northstar Director</button>
+            <button type="button" class="btn-chip" data-demo-email="manager@northstar.agency">Northstar Manager</button>
+            <button type="button" class="btn-chip" data-demo-email="viewer@northstar.agency">Northstar Viewer</button>
+            <button type="button" class="btn-chip" data-demo-email="owner@meridian.agency">Meridian Owner (Tenant 2)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button type="button" id="tab-login-btn" class="tab-btn active">Sign In</button>
+          <button type="button" id="tab-register-btn" class="tab-btn">Register Agency</button>
+        </div>
+
+        <form id="login-form" class="auth-form">
+          <label>Work Email
+            <input type="email" id="login-email" required placeholder="owner@northstar.agency" />
+          </label>
+          <label>Password
+            <input type="password" id="login-password" required placeholder="••••••••••••" />
+          </label>
+          <div id="login-mfa-wrap" class="hidden">
+            <label>6-Digit MFA Code
+              <input type="text" id="login-mfa-code" maxlength="6" placeholder="123456" />
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+        </form>
+
+        <form id="register-form" class="auth-form hidden">
+          <label>Agency Name
+            <input type="text" id="reg-agency" required placeholder="Apex Growth Agency" />
+          </label>
+          <label>Owner Full Name
+            <input type="text" id="reg-name" required placeholder="Jordan Rivera" />
+          </label>
+          <label>Work Email
+            <input type="email" id="reg-email" required placeholder="jordan@apexgrowth.example" />
+          </label>
+          <label>Password (min 8 chars)
+            <input type="password" id="reg-password" required minlength="8" />
+          </label>
+          <div class="grid-2">
+            <label>Default Timezone
+              <input type="text" id="reg-tz" value="America/New_York" required />
+            </label>
+            <label>Currency
+              <input type="text" id="reg-cur" value="USD" maxlength="3" required />
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Create Agency Workspace</button>
+        </form>
+
+        <div id="verify-email-box" class="verify-box hidden">
+          <h3>Verify Your Email</h3>
+          <p class="muted">Verification token issued for local onboarding:</p>
+          <code id="verify-token-display"></code>
+          <button type="button" id="btn-complete-verify" class="btn btn-primary btn-full">Confirm Email Verification</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authenticated App Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div id="nav-agency-badge" class="agency-badge">ND</div>
+        <div>
+          <div id="nav-agency-name" class="agency-name">Northstar Digital</div>
+          <div class="agency-sub">Client Reporting Workspace</div>
+        </div>
+      </div>
+      <div class="topbar-user">
+        <span id="nav-user-name" class="user-pill"></span>
+        <span id="nav-user-role" class="role-badge"></span>
+        <button type="button" id="btn-logout" class="btn btn-ghost btn-sm">Sign Out</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <nav id="main-nav">
+          <button type="button" class="nav-item active" data-view="dashboard">Dashboard</button>
+          <button type="button" class="nav-item" data-view="clients">Clients &amp; Connectors</button>
+          <button type="button" class="nav-item" data-view="csv">CSV Imports</button>
+          <button type="button" class="nav-item" data-view="metrics">Metrics &amp; Validation</button>
+          <button type="button" class="nav-item" data-view="reports">Reports &amp; Delivery</button>
+          <button type="button" class="nav-item" data-view="settings">Agency Settings</button>
+        </nav>
+      </aside>
+
+      <main class="content">
+        <!-- View: Dashboard -->
+        <section id="view-dashboard" class="view-panel"></section>
+
+        <!-- View: Clients & Connectors -->
+        <section id="view-clients" class="view-panel hidden"></section>
+
+        <!-- View: CSV Imports -->
+        <section id="view-csv" class="view-panel hidden"></section>
+
+        <!-- View: Metrics & Validation -->
+        <section id="view-metrics" class="view-panel hidden"></section>
+
+        <!-- View: Reports & Delivery -->
+        <section id="view-reports" class="view-panel hidden"></section>
+
+        <!-- View: Agency Settings -->
+        <section id="view-settings" class="view-panel hidden"></section>
+      </main>
+    </div>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div id="modal-dialog" class="modal-dialog"></div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
